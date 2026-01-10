@@ -33,7 +33,18 @@ export default function Home() {
   }, []);
 
   const notifyExtension = (userData: any) => {
-    // Dispatch event that the extension's content script listens for
+    // Store user data in a hidden element for content script to read
+    let dataEl = document.getElementById('wordstash-user-data');
+    if (!dataEl) {
+      dataEl = document.createElement('div');
+      dataEl.id = 'wordstash-user-data';
+      dataEl.style.display = 'none';
+      document.body.appendChild(dataEl);
+    }
+    dataEl.setAttribute('data-user-id', userData.id);
+    dataEl.setAttribute('data-email', userData.email);
+
+    // Also dispatch event for any listeners
     window.dispatchEvent(new CustomEvent('wordstash-auth', {
       detail: {
         userId: userData.id,
@@ -41,7 +52,6 @@ export default function Home() {
       }
     }));
     setExtensionConnected(true);
-    // Hide the notification after 3 seconds
     setTimeout(() => setExtensionConnected(false), 3000);
   };
 
