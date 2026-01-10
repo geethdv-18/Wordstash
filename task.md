@@ -1,0 +1,23 @@
+# Wordstash - Task List
+
+- [ ] **Project Initialization & Configuration**
+    - [ ] Initialize project structure (monorepo or separate folders for extension/web-app)
+    - [ ] Create `implementation_plan.md` and get approval <!-- id: 1 -->
+    - [ ] Set up shared types/utils package if needed
+- [ ] **Browser Extension MVP**
+    - [ ] Scaffold extension manifest (v3)
+    - [ ] Implement content script for word highlighting
+    - [ ] Build Tooltip UI (React/Vanilla) and logic
+    - [ ] Implement background script for API/Storage handling
+    - [ ] Integrate LLM/Dictionary API for definitions
+- [ ] **Web App MVP**
+    - [ ] Scaffold Web App (Next.js/Vite)
+    - [ ] Implement Saved Words Library
+    - [ ] Implement "Daily 5" Review Mode
+- [ ] **Data & Storage**
+    - [ ] Design data schema (Words, Definitions, Examples)
+    - [ ] Implement shared storage logic (possibly local-first with sync capability later)
+- [ ] **Verification & Polish**
+    - [ ] Verify core loop: Highlight -> Understand -> Save -> Revisit
+    - [ ] Polish UI/UX according to Guidelines
+    - [ ] Create Walkthrough

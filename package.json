@@ -1,0 +1,12 @@
+{
+    "name": "vocab-mvp-cloud",
+    "private": true,
+    "workspaces": [
+        "web",
+        "extension"
+    ],
+    "scripts": {
+        "dev:web": "npm run dev --workspace=web",
+        "build:ext": "npm run build --workspace=extension"
+    }
+}
