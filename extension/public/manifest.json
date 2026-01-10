@@ -9,7 +9,7 @@
         "storage"
     ],
     "host_permissions": [
-        "http://localhost:3000/*"
+        "https://wordstash-web-geeths-projects-3b56fd43.vercel.app/*"
     ],
     "background": {
         "service_worker": "src/background/index.ts",

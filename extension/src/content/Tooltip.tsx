@@ -1,14 +1,27 @@
 import { useEffect, useState } from 'react';
 
+const API_BASE = 'https://wordstash-web-geeths-projects-3b56fd43.vercel.app';
+
 export default function Tooltip({ text, position, onClose }: { text: string, position: { x: number, y: number }, onClose: () => void }) {
     const [def, setDef] = useState<{ definition: string, example: string } | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
+    const [userId, setUserId] = useState<string | null>(null);
+    const [needsLogin, setNeedsLogin] = useState(false);
+
+    // Get userId from chrome.storage on mount
+    useEffect(() => {
+        chrome.storage.local.get(['userId'], (result: { userId?: string }) => {
+            if (result.userId) {
+                setUserId(result.userId);
+            }
+        });
+    }, []);
 
     useEffect(() => {
         // Call API to Explain (No Save)
-        fetch('http://localhost:3000/api/explain', {
+        fetch(`${API_BASE}/api/explain`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text })
@@ -26,16 +39,23 @@ export default function Tooltip({ text, position, onClose }: { text: string, pos
 
     const handleSave = () => {
         if (!def) return;
+
+        // Check if user is logged in
+        if (!userId) {
+            setNeedsLogin(true);
+            return;
+        }
+
         setSaving(true);
 
-        fetch('http://localhost:3000/api/words', {
+        fetch(`${API_BASE}/api/words`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                term: text,  // API expects "term", not "text"
+                term: text,
                 definition: def.definition,
                 example: def.example,
-                userId: 'cce013ad-1e38-42e6-bd6d-29b8999cbee7' // Using hardcoded ID for loop testing
+                userId: userId
             })
         })
             .then(res => {
@@ -50,6 +70,10 @@ export default function Tooltip({ text, position, onClose }: { text: string, pos
             });
     };
 
+    const handleLoginClick = () => {
+        window.open(API_BASE, '_blank');
+    };
+
     return (
         <div style={{
             position: 'absolute',
@@ -60,7 +84,7 @@ export default function Tooltip({ text, position, onClose }: { text: string, pos
             padding: '16px',
             borderRadius: '12px',
             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-            zIndex: 2147483647, // Max z-index
+            zIndex: 2147483647,
             maxWidth: '320px',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"',
             color: '#1f2937'
@@ -82,13 +106,35 @@ export default function Tooltip({ text, position, onClose }: { text: string, pos
                         "{def.example}"
                     </div>
 
-                    {!saved ? (
+                    {needsLogin ? (
+                        <div style={{ textAlign: 'center' }}>
+                            <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '8px' }}>
+                                Please log in to save words
+                            </p>
+                            <button
+                                onClick={handleLoginClick}
+                                style={{
+                                    width: '100%',
+                                    backgroundColor: '#2563eb',
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '6px',
+                                    padding: '8px 12px',
+                                    fontSize: '14px',
+                                    fontWeight: 500,
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                Open Wordstash to Login
+                            </button>
+                        </div>
+                    ) : !saved ? (
                         <button
                             onClick={handleSave}
                             disabled={saving}
                             style={{
                                 width: '100%',
-                                backgroundColor: '#2563eb', // Blue-600
+                                backgroundColor: '#2563eb',
                                 color: 'white',
                                 border: 'none',
                                 borderRadius: '6px',
@@ -105,7 +151,7 @@ export default function Tooltip({ text, position, onClose }: { text: string, pos
                         <div style={{
                             width: '100%',
                             textAlign: 'center',
-                            color: '#059669', // Green-600
+                            color: '#059669',
                             fontSize: '14px',
                             fontWeight: 500,
                             padding: '8px'

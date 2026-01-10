@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 export default function Home() {
   const [user, setUser] = useState<any>(null);
   const [words, setWords] = useState<Word[]>([]);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -48,12 +49,35 @@ export default function Home() {
             Login with Google
           </button>
         ) : (
-          <div className="flex gap-4">
+          <div className="flex items-center gap-4">
             <span>{user.email}</span>
             <button onClick={() => supabase.auth.signOut()} className="text-red-500">Logout</button>
           </div>
         )}
       </header>
+
+      {user && (
+        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+          <p className="text-sm text-blue-800 dark:text-blue-200 mb-2">
+            <strong>Extension Setup:</strong> Copy your User ID to connect the Chrome extension
+          </p>
+          <div className="flex items-center gap-2">
+            <code className="flex-1 bg-white dark:bg-zinc-800 px-3 py-2 rounded text-sm font-mono border">
+              {user.id}
+            </code>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(user.id);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
+            >
+              {copied ? 'Copied!' : 'Copy'}
+            </button>
+          </div>
+        </div>
+      )}
 
       <main>
         {!user ? (
