@@ -7,24 +7,46 @@ import { useEffect, useState } from 'react';
 export default function Home() {
   const [user, setUser] = useState<any>(null);
   const [words, setWords] = useState<Word[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [extensionConnected, setExtensionConnected] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
-      if (session?.user) fetchWords(session.user.id);
+      if (session?.user) {
+        fetchWords(session.user.id);
+        notifyExtension(session.user);
+      }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
-      if (session?.user) fetchWords(session.user.id);
+      if (session?.user) {
+        fetchWords(session.user.id);
+        notifyExtension(session.user);
+      } else {
+        // User logged out
+        window.dispatchEvent(new CustomEvent('wordstash-logout'));
+      }
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
+  const notifyExtension = (userData: any) => {
+    // Dispatch event that the extension's content script listens for
+    window.dispatchEvent(new CustomEvent('wordstash-auth', {
+      detail: {
+        userId: userData.id,
+        email: userData.email
+      }
+    }));
+    setExtensionConnected(true);
+    // Hide the notification after 3 seconds
+    setTimeout(() => setExtensionConnected(false), 3000);
+  };
+
   const fetchWords = async (userId: string) => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('words')
       .select('*')
       .eq('user_id', userId)
@@ -56,26 +78,11 @@ export default function Home() {
         )}
       </header>
 
-      {user && (
-        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="text-sm text-blue-800 dark:text-blue-200 mb-2">
-            <strong>Extension Setup:</strong> Copy your User ID to connect the Chrome extension
+      {extensionConnected && (
+        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+          <p className="text-sm text-green-800 dark:text-green-200">
+            Extension connected! You can now save words from any webpage.
           </p>
-          <div className="flex items-center gap-2">
-            <code className="flex-1 bg-white dark:bg-zinc-800 px-3 py-2 rounded text-sm font-mono border">
-              {user.id}
-            </code>
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(user.id);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              }}
-              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
-            >
-              {copied ? 'Copied!' : 'Copy'}
-            </button>
-          </div>
         </div>
       )}
 

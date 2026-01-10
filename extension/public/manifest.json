@@ -23,6 +23,14 @@
             "js": [
                 "src/content/index.tsx"
             ]
+        },
+        {
+            "matches": [
+                "https://wordstash-web-geeths-projects-3b56fd43.vercel.app/*"
+            ],
+            "js": [
+                "src/content/auth-listener.ts"
+            ]
         }
     ],
     "action": {
