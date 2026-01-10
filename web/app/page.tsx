@@ -24,7 +24,12 @@ export default function Home() {
         fetchWords(session.user.id);
         notifyExtension(session.user);
       } else {
-        // User logged out
+        // User logged out - clear extension data
+        const dataEl = document.getElementById('wordstash-user-data');
+        if (dataEl) {
+          dataEl.removeAttribute('data-user-id');
+          dataEl.removeAttribute('data-email');
+        }
         window.dispatchEvent(new CustomEvent('wordstash-logout'));
       }
     });
