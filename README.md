@@ -1,6 +1,18 @@
 # Wordstash ☁️
 
-A scalable, AI-powered vocabulary builder built with the modern "SaaS" stack.
+
+**Build Your Personal Word Stack.**
+
+Most people look up the same word 5 times and still forget it. Wordstash solves **Vocabulary Amnesia**.
+*   **Google** is for looking up.
+*   **Wordstash** is for keeping.
+
+Turn your daily reading into a permanent knowledge asset.
+
+## 🧠 The Philosophy: Don't just Read. Collect.
+*   **Frictionless:** One click to define IS one click to save.
+*   **Compound Interest:** Your vocabulary should grow automatically as you browse.
+*   **The Moat:** Your personal collection of words is unique to your life and interests.
 
 ## 🛠️ Stack
 *   **Web & API**: Next.js 14 (App Router)
