@@ -1,4 +1,4 @@
-# Vocab MVP (Cloud Edition) ☁️
+# Wordstash ☁️
 
 A scalable, AI-powered vocabulary builder built with the modern "SaaS" stack.
 
