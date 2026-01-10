@@ -1,5 +1,3 @@
-import { ExplainResponseSchema } from '@/types/database'; // We'll need to define this strict schema again or use simple parsing
-import { z } from 'zod';
 
 // We'll use a local mock if no key is present, but for now we assume key exists.
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
