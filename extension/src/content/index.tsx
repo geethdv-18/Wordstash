@@ -41,10 +41,15 @@ document.addEventListener('mouseup', (event) => {
         return;
     }
 
-    // Don't process selections that are too long
-    if (text.length > 50) return;
+    // Don't process selections that are too long or contain spaces (multiple words)
+    // Using regex \s to catch any whitespace characters (spaces, tabs, newlines, non-breaking spaces)
+    if (text.length > 50 || /\s/.test(text)) {
+        console.log("Ignoring selection (too long or multiple words):", text);
+        cleanup(); // Ensure previous tooltip is removed
+        return;
+    }
 
-    console.log("Processing new selection:", text);
+    console.log("Processing new selection (single word):", text);
 
     // Cleanup previous tooltip before creating new one
     cleanup();
