@@ -45,100 +45,71 @@ function App() {
 
   if (loading) {
     return (
-      <div style={{ padding: '20px', width: '280px', fontFamily: 'system-ui, sans-serif' }}>
-        <p>Loading...</p>
+      <div style={{ padding: '24px', width: '300px' }}>
+        <p style={{ opacity: 0.5 }}>Loading...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '20px', width: '280px', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: '20px', marginBottom: '16px', color: '#111827' }}>Wordstash</h1>
+    <div style={{ padding: '24px', width: '300px' }}>
+      <header style={{ marginBottom: '24px', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <h1 style={{ fontSize: '24px', margin: 0 }}>wordstash.</h1>
+        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: userId ? 'var(--accent)' : 'var(--muted-foreground)' }}></div>
+      </header>
 
       {userId ? (
         <div>
           <div style={{
-            backgroundColor: '#f0fdf4',
-            border: '1px solid #86efac',
-            borderRadius: '8px',
-            padding: '12px',
-            marginBottom: '16px'
+            backgroundColor: 'var(--muted)',
+            borderRadius: '12px',
+            padding: '16px',
+            marginBottom: '20px'
           }}>
-            <p style={{ fontSize: '14px', color: '#166534', margin: 0 }}>
-              Connected
+            <p style={{ fontSize: '13px', color: 'var(--foreground)', margin: 0, fontWeight: 500 }}>
+              Connected as
             </p>
             {email && (
-              <p style={{ fontSize: '12px', color: '#15803d', margin: '4px 0 0 0' }}>
+              <p style={{ fontSize: '13px', opacity: 0.7, margin: '4px 0 0 0', fontFamily: 'monospace' }}>
                 {email}
               </p>
             )}
           </div>
 
-          <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '12px' }}>
-            Highlight any word on a webpage to get its definition and save it.
+          <p style={{ fontSize: '14px', lineHeight: '1.6', marginBottom: '24px', opacity: 0.8 }}>
+            Highlight any word to capture it.
           </p>
 
-          <button
-            onClick={openWebApp}
-            style={{
-              width: '100%',
-              backgroundColor: '#2563eb',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '10px',
-              fontSize: '14px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              marginBottom: '8px'
-            }}
-          >
-            View My Words
-          </button>
+          <div style={{ display: 'flex', gap: '8px', flexDirection: 'column' }}>
+            <button
+              onClick={openWebApp}
+              className="primary"
+              style={{ width: '100%' }}
+            >
+              View Stash
+            </button>
 
-          <button
-            onClick={handleLogout}
-            style={{
-              width: '100%',
-              backgroundColor: 'transparent',
-              color: '#6b7280',
-              border: '1px solid #d1d5db',
-              borderRadius: '6px',
-              padding: '10px',
-              fontSize: '14px',
-              fontWeight: 500,
-              cursor: 'pointer'
-            }}
-          >
-            Disconnect
-          </button>
+            <button
+              onClick={handleLogout}
+              style={{ width: '100%', opacity: 0.6 }}
+            >
+              Disconnect
+            </button>
+          </div>
         </div>
       ) : (
         <div>
-          <p style={{ fontSize: '14px', color: '#374151', marginBottom: '16px' }}>
-            Log in to Wordstash to start saving words.
+          <p style={{ fontSize: '15px', lineHeight: '1.5', marginBottom: '24px' }}>
+            Capture and retain new vocabulary as you browse.
           </p>
 
           <button
             onClick={openWebApp}
-            style={{
-              width: '100%',
-              backgroundColor: '#2563eb',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '10px',
-              fontSize: '14px',
-              fontWeight: 500,
-              cursor: 'pointer'
-            }}
+            className="primary"
+            style={{ width: '100%' }}
           >
-            Login to Wordstash
+            Sign In to Wordstash
           </button>
-
-          <p style={{ fontSize: '12px', color: '#9ca3af', marginTop: '12px', textAlign: 'center' }}>
-            Your account will connect automatically after login.
-          </p>
         </div>
       )}
     </div>

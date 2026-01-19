@@ -3,6 +3,8 @@
 import { supabase } from '@/lib/supabase';
 import { Word } from '@/types/database';
 import { useEffect, useState } from 'react';
+import { WordCard } from '@/components/WordCard';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Home() {
   const [user, setUser] = useState<any>(null);
@@ -78,51 +80,94 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen p-8 font-[family-name:var(--font-geist-sans)]">
-      <header className="flex justify-between items-center mb-10">
-        <h1 className="text-2xl font-bold">Wordstash</h1>
-        {!user ? (
-          <button onClick={handleLogin} className="bg-blue-600 text-white px-4 py-2 rounded">
-            Login with Google
-          </button>
-        ) : (
-          <div className="flex items-center gap-4">
-            <span>{user.email}</span>
-            <button onClick={() => supabase.auth.signOut()} className="text-red-500">Logout</button>
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--accent)] selection:text-[var(--accent-foreground)]">
+
+      {/* Header / Masthead */}
+      <header className="border-b border-[var(--border)] sticky top-0 z-10 bg-[var(--background)]/80 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-serif font-bold tracking-tight">wordstash.</h1>
           </div>
-        )}
+
+          <div>
+            {!user ? (
+              <button
+                onClick={handleLogin}
+                className="bg-[var(--foreground)] text-[var(--background)] px-5 py-2 rounded-full font-medium text-sm hover:scale-105 transition-transform"
+              >
+                Sign In
+              </button>
+            ) : (
+              <div className="flex items-center gap-6">
+                <span className="text-sm font-mono text-[var(--muted-foreground)] hidden sm:inline-block">
+                  {user.email}
+                </span>
+                <button
+                  onClick={() => supabase.auth.signOut()}
+                  className="text-sm font-medium hover:text-[var(--muted-foreground)] transition-colors"
+                >
+                  Log Out
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
-      {extensionConnected && (
-        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-          <p className="text-sm text-green-800 dark:text-green-200">
-            Extension connected! You can now save words from any webpage.
-          </p>
-        </div>
-      )}
+      {/* Extension Notification */}
+      <AnimatePresence>
+        {extensionConnected && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="max-w-md mx-auto mt-6 p-4 bg-[var(--accent)] text-[var(--accent-foreground)] rounded-xl text-center shadow-lg"
+          >
+            <p className="text-sm font-medium">
+              Extension connected! You can now save words.
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <main>
+      <main className="max-w-6xl mx-auto px-6 py-12">
         {!user ? (
-          <div className="text-center mt-20">
-            <h2 className="text-xl">Please login to view your words.</h2>
+          <div className="flex flex-col items-center justify-center py-20 text-center space-y-6">
+            <h2 className="text-5xl md:text-7xl font-serif font-bold text-[var(--foreground)] max-w-3xl leading-[1.1]">
+              Capture your vocabulary.
+            </h2>
+            <p className="text-xl text-[var(--muted-foreground)] max-w-lg leading-relaxed">
+              The simplest way to collect, understand, and retain new words from around the web.
+            </p>
+            <button
+              onClick={handleLogin}
+              className="mt-8 bg-[var(--foreground)] text-[var(--background)] px-8 py-4 rounded-full font-medium text-lg hover:shadow-xl hover:-translate-y-1 transition-all"
+            >
+              Get Started with Google
+            </button>
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {words.map(word => (
-              <div key={word.id} className="border p-4 rounded shadow bg-white dark:bg-zinc-900">
-                <div className="flex justify-between items-start">
-                  <h3 className="font-bold text-lg capitalize">{word.term}</h3>
-                  <span className="text-xs bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded">
-                    SRS: {word.srs_stage}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">{word.definition}</p>
-                <p className="mt-2 text-xs italic text-gray-500">"{word.example}"</p>
+          <div>
+            {words.length === 0 ? (
+              <div className="text-center py-20 border-2 border-dashed border-[var(--border)] rounded-3xl">
+                <p className="text-xl font-serif text-[var(--muted-foreground)]">
+                  Your stash is empty. Go read something.
+                </p>
               </div>
-            ))}
+            ) : (
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {words.map((word, i) => (
+                  <WordCard key={word.id} word={word} index={i} />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </main>
+
+      <footer className="py-12 text-center text-[var(--muted-foreground)] text-sm font-mono">
+        <p>&copy; {new Date().getFullYear()} Wordstash. Keep reading.</p>
+      </footer>
     </div>
   );
 }
